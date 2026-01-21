@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Quiz2/Quiz2.vcxproj" Id="88a67e81-f26b-476a-ab49-1acf73a8d789" />
+</Solution>
