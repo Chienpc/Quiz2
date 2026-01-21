@@ -15,12 +15,13 @@ namespace xvt
 	{
 	public:
 		void DrawResult(cv::Mat& img, cv::Point offSetPoint = cv::Point(), CVPen pen = CVPen());
-		auto GetCSVData(std::string prefix = "", bool isRecursive = true) const -> CSVOutput override;
 
 	public:
 		cv::Rect mRoi;
 		VecPoint mOuterLinePoints;
 		VecPoint mInnerLinePoints;
+		VecPoint mArrowPoints;
+		VecInt mMinMaxRangeVec;
 		VecPoint mInnerJellyRollPoints;
 		int mMinDistance;
 		int mMaxDistance;
@@ -49,8 +50,29 @@ namespace xvt
 		int mInnerLineDistance = 5;
 
 		//Valid range for jelly roll distance in pixels
-		int mMinJellyRollDistance = 250;
-		int mMaxJellyRollDistance = 350;
+		int mMinJellyRollDistance1 = 350;
+		int mMaxJellyRollDistance1 = 460;
+
+		int mMinJellyRollDistance2 = 350;
+		int mMaxJellyRollDistance2 = 460;
+
+		int mMinJellyRollDistance3 = 160;
+		int mMaxJellyRollDistance3 = 180;
+
+		int mMinJellyRollDistance4 = 120;
+		int mMaxJellyRollDistance4 = 240;
+
+		int mMinJellyRollDistance5 = 150;
+		int mMaxJellyRollDistance5 = 160;
+
+		int mMinJellyRollDistance6 = 150;
+		int mMaxJellyRollDistance6 = 160;
+
+		int mMinJellyRollDistance7 = 120;
+		int mMaxJellyRollDistance7 = 240;
+
+		int mMinJellyRollDistance8 = 160;
+		int mMaxJellyRollDistance8 = 180;
 	};
 }
 

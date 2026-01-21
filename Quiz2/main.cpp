@@ -21,8 +21,6 @@ int main()
                 cv::cvtColor(src, src, cv::COLOR_BGR2GRAY);
             }
             int imgIdx = GetLastNumericIndex(path);
-            int rotIdx = -1;
-            
 			xvt::Detection detector;
 			xvt::DetectionResult result = detector.Inspect(src, imgIdx);
 

@@ -10,18 +10,22 @@ auto Detection::Inspect(cv::Mat const& img, int idx) -> DetectionResult
 		int rotIdx = -1;
         cv::Mat rotImg;
         cv::Mat rotMatrix;
+        int minRange, maxRange;
 
         switch (idx)
         {
-		case 1: result.mRoi = mRoi1; break;
-		case 2: result.mRoi = mRoi2; break;
-        case 3: rotIdx = cv::ROTATE_180; result.mRoi = mRoi3; rotMatrix = Rotate180(mRoi3.width, mRoi3.height); break;
-        case 4: rotIdx = cv::ROTATE_180; result.mRoi = mRoi4; rotMatrix = Rotate180(mRoi4.width, mRoi4.height); break;
-        case 5: rotIdx = cv::ROTATE_90_CLOCKWISE; result.mRoi = mRoi5; rotMatrix = Rotate90Clockwise(mRoi5.width, mRoi5.height); break;
-        case 6: rotIdx = cv::ROTATE_90_CLOCKWISE; result.mRoi = mRoi6; rotMatrix = Rotate90Clockwise(mRoi6.width, mRoi6.height); break;
-        case 7: rotIdx = cv::ROTATE_90_COUNTERCLOCKWISE; result.mRoi = mRoi7; rotMatrix = Rotate90CounterClockwise(mRoi7.width, mRoi7.height); break;
-        case 8: rotIdx = cv::ROTATE_90_COUNTERCLOCKWISE; result.mRoi = mRoi8; rotMatrix = Rotate90CounterClockwise(mRoi8.width, mRoi8.height); break;
+        case 1: result.mRoi = mRoi1; minRange = mMinJellyRollDistance1; maxRange = mMaxJellyRollDistance1; break;
+		case 2: result.mRoi = mRoi2; minRange = mMinJellyRollDistance2; maxRange = mMaxJellyRollDistance2; break;
+        case 3: rotIdx = cv::ROTATE_180; result.mRoi = mRoi3; rotMatrix = Rotate180(mRoi3.width, mRoi3.height); minRange = mMinJellyRollDistance3; maxRange = mMaxJellyRollDistance3; break;
+        case 4: rotIdx = cv::ROTATE_180; result.mRoi = mRoi4; rotMatrix = Rotate180(mRoi4.width, mRoi4.height); minRange = mMinJellyRollDistance4; maxRange = mMaxJellyRollDistance4; break;
+        case 5: rotIdx = cv::ROTATE_90_CLOCKWISE; result.mRoi = mRoi5; rotMatrix = Rotate90Clockwise(mRoi5.width, mRoi5.height); minRange = mMinJellyRollDistance5; maxRange = mMaxJellyRollDistance5; break;
+        case 6: rotIdx = cv::ROTATE_90_CLOCKWISE; result.mRoi = mRoi6; rotMatrix = Rotate90Clockwise(mRoi6.width, mRoi6.height); minRange = mMinJellyRollDistance6; maxRange = mMaxJellyRollDistance6; break;
+        case 7: rotIdx = cv::ROTATE_90_COUNTERCLOCKWISE; result.mRoi = mRoi7; rotMatrix = Rotate90CounterClockwise(mRoi7.width, mRoi7.height); minRange = mMinJellyRollDistance7; maxRange = mMaxJellyRollDistance7; break;
+        case 8: rotIdx = cv::ROTATE_90_COUNTERCLOCKWISE; result.mRoi = mRoi8; rotMatrix = Rotate90CounterClockwise(mRoi8.width, mRoi8.height); minRange = mMinJellyRollDistance8; maxRange = mMaxJellyRollDistance8; break;
         }
+
+        result.mMinMaxRangeVec.push_back(minRange);
+        result.mMinMaxRangeVec.push_back(maxRange);
 
         if (!result.mRoi.empty())
         {
@@ -79,7 +83,7 @@ auto Detection::Inspect(cv::Mat const& img, int idx) -> DetectionResult
                         if (count > 0)
                         {
 							result.mAvgDistance /= count;
-                            if (result.mMinDistance >= mMinJellyRollDistance && result.mMaxDistance <= mMaxJellyRollDistance)
+                            if (result.mMinDistance >= minRange && result.mMaxDistance <= maxRange)
                             {
                                 result.SetResult(xvt::EResult::OK);
                             }
@@ -93,17 +97,23 @@ auto Detection::Inspect(cv::Mat const& img, int idx) -> DetectionResult
 							result.SetResult(xvt::EResult::ER);
 							result.CombineMsg("No valid jelly roll distance found.");
                         }
-
+                        
+						// Inner and Outer line points
                         result.mOuterLinePoints.push_back(cv::Point(0, outerLinePos));
                         result.mOuterLinePoints.push_back(cv::Point(blurImg.cols - 1, outerLinePos));
                         result.mInnerLinePoints.push_back(cv::Point(0, innerLinePos));
                         result.mInnerLinePoints.push_back(cv::Point(blurImg.cols - 1, innerLinePos));
 
-						// Transform back to original image coordinate
+						// Arrow points
+                        result.mArrowPoints.push_back(cv::Point((blurImg.cols - 1) / 2, innerLinePos));
+						result.mArrowPoints.push_back(cv::Point((blurImg.cols - 1) / 2, innerLinePos + result.mAvgDistance));
+
+                        // Transform back to original image coordinate
                         if (!rotMatrix.empty())
                         {
                             result.mOuterLinePoints = xvt::Transform(result.mOuterLinePoints, rotMatrix);
                             result.mInnerLinePoints = xvt::Transform(result.mInnerLinePoints, rotMatrix);
+                            result.mArrowPoints = xvt::Transform(result.mArrowPoints, rotMatrix);
 
                             result.mInnerJellyRollPoints = xvt::Transform(result.mInnerJellyRollPoints, rotMatrix);
                         }
@@ -254,21 +264,56 @@ void DetectionResult::DrawResult(cv::Mat& img, cv::Point offSetPoint, CVPen pen)
             cv::line(drawImg, mOuterLinePoints[0], mOuterLinePoints[1], cv::Scalar(255, 0, 0), pen.mThickness, pen.mLineType);
         }
         // Draw inner line
-        if (mInnerLinePoints.size() == 2)
+        if (mArrowPoints.size() == 2 && mInnerLinePoints.size() == 2)
         {
             cv::line(drawImg, mInnerLinePoints[0], mInnerLinePoints[1], pen.mColor, pen.mThickness, pen.mLineType);
+            DrawDoubleArrow(drawImg
+                            , mArrowPoints[0]
+                            , mArrowPoints[1]
+                            , pen.mColor
+                            , pen.mThickness
+			);
+
+            cv::putText(img
+                , "Min dis(px): " + std::to_string(mMinDistance)
+				, cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 260) + mRoi.tl()
+                , pen.mFontFace
+                , pen.mFontScale
+                , pen.mColor
+                , pen.mThickness
+			);
+            cv::putText(img
+                , "Max dis(px): " + std::to_string(mMaxDistance)
+				, cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 200) + mRoi.tl()
+                , pen.mFontFace
+                , pen.mFontScale
+                , pen.mColor
+                , pen.mThickness
+            );
+            cv::putText(img
+                , "Avg dis(px): " + std::to_string(mAvgDistance)
+				, cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 140) + mRoi.tl()
+                , pen.mFontFace
+                , pen.mFontScale
+                , pen.mColor
+                , pen.mThickness
+            );
+
+            if (mMinMaxRangeVec.size() == 2)
+            {
+                cv::putText(img
+					, "Range(px): " + std::to_string(mMinMaxRangeVec[0]) + " - " + std::to_string(mMinMaxRangeVec[1])
+                    , cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 80) + mRoi.tl()
+                    , pen.mFontFace
+                    , pen.mFontScale
+                    , pen.mColor
+                    , pen.mThickness
+                );
+            }
         }
 
         DrawResultStr(img, "Result", pen, cv::Point(50, 50) + offSetPoint, true);
         
     }
-}
-
-auto DetectionResult::GetCSVData(std::string prefix, bool isRecursive) const -> CSVOutput {
-    CSVOutput output;
-    output.push_back(std::make_pair(prefix + "Min Distance", std::to_string(mMinDistance)));
-    output.push_back(std::make_pair(prefix + "Max Distance", std::to_string(mMaxDistance)));
-    output.push_back(std::make_pair(prefix + "Avg Distance", std::to_string(mAvgDistance)));
-	return output;
 }
 

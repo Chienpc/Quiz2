@@ -38,4 +38,4 @@ void DrawDoubleArrow(
     int thickness = 2,
     double tipLength = 15.0,          // arrow head length (pixels)
     double tipAngle = CV_PI / 6       // arrow head angle (30 degrees)
-)
+);
