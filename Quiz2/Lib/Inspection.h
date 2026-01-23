@@ -21,11 +21,14 @@ namespace xvt
 		VecPoint mOuterLinePoints;
 		VecPoint mInnerLinePoints;
 		VecPoint mArrowPoints;
-		VecInt mMinMaxRangeVec;
+		VecFloat mMinMaxRangeVec;
 		VecPoint mInnerJellyRollPoints;
 		int mMinDistance;
 		int mMaxDistance;
 		int mAvgDistance;
+		float mMinDistance_mm;
+		float mMaxDistance_mm;
+		float mAvgDistance_mm;
 	};
 
 	class Detection {
@@ -49,30 +52,32 @@ namespace xvt
 		int mInnerLineProminence = 50;
 		int mInnerLineDistance = 5;
 
-		//Valid range for jelly roll distance in pixels
-		int mMinJellyRollDistance1 = 350;
-		int mMaxJellyRollDistance1 = 460;
+		float mPixelSize = 0.00975; //mm/pixel
 
-		int mMinJellyRollDistance2 = 350;
-		int mMaxJellyRollDistance2 = 460;
+		//Valid range for jelly roll distance
+		float mMinJellyRollDistance1	= 3.5;
+		int mMaxJellyRollDistance1		= 4.5;
 
-		int mMinJellyRollDistance3 = 160;
-		int mMaxJellyRollDistance3 = 180;
+		float mMinJellyRollDistance2	= 3.950;
+		float mMaxJellyRollDistance2	= 4.050;
 
-		int mMinJellyRollDistance4 = 120;
-		int mMaxJellyRollDistance4 = 240;
+		float mMinJellyRollDistance3	= 1.495;
+		float mMaxJellyRollDistance3	= 1.505;
 
-		int mMinJellyRollDistance5 = 150;
-		int mMaxJellyRollDistance5 = 160;
+		float mMinJellyRollDistance4	= 1.0;
+		float mMaxJellyRollDistance4	= 2.0;
 
-		int mMinJellyRollDistance6 = 150;
-		int mMaxJellyRollDistance6 = 160;
+		float mMinJellyRollDistance5	= 1.45;
+		float mMaxJellyRollDistance5	= 1.55;
 
-		int mMinJellyRollDistance7 = 120;
-		int mMaxJellyRollDistance7 = 240;
+		float mMinJellyRollDistance6	= 1.495;
+		float mMaxJellyRollDistance6	= 1.505;
 
-		int mMinJellyRollDistance8 = 160;
-		int mMaxJellyRollDistance8 = 180;
+		float mMinJellyRollDistance7	= 1.0;
+		float mMaxJellyRollDistance7	= 2.0;
+
+		float mMinJellyRollDistance8	= 1.450;
+		float mMaxJellyRollDistance8	= 1.550;
 	};
 }
 

@@ -10,7 +10,7 @@ auto Detection::Inspect(cv::Mat const& img, int idx) -> DetectionResult
 		int rotIdx = -1;
         cv::Mat rotImg;
         cv::Mat rotMatrix;
-        int minRange, maxRange;
+        float minRange, maxRange;
 
         switch (idx)
         {
@@ -83,7 +83,10 @@ auto Detection::Inspect(cv::Mat const& img, int idx) -> DetectionResult
                         if (count > 0)
                         {
 							result.mAvgDistance /= count;
-                            if (result.mMinDistance >= minRange && result.mMaxDistance <= maxRange)
+							result.mMinDistance_mm = result.mMinDistance * mPixelSize;
+							result.mMaxDistance_mm = result.mMaxDistance * mPixelSize;
+							result.mAvgDistance_mm = result.mAvgDistance * mPixelSize;
+                            if (result.mMinDistance_mm >= minRange && result.mMaxDistance_mm <= maxRange)
                             {
                                 result.SetResult(xvt::EResult::OK);
                             }
@@ -275,7 +278,7 @@ void DetectionResult::DrawResult(cv::Mat& img, cv::Point offSetPoint, CVPen pen)
 			);
 
             cv::putText(img
-                , "Min dis(px): " + std::to_string(mMinDistance)
+                , "Min dis: " + xvt::ToString(mMinDistance_mm, 3)
 				, cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 260) + mRoi.tl()
                 , pen.mFontFace
                 , pen.mFontScale
@@ -283,7 +286,7 @@ void DetectionResult::DrawResult(cv::Mat& img, cv::Point offSetPoint, CVPen pen)
                 , pen.mThickness
 			);
             cv::putText(img
-                , "Max dis(px): " + std::to_string(mMaxDistance)
+                , "Max dis: " + xvt::ToString(mMaxDistance_mm, 3)
 				, cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 200) + mRoi.tl()
                 , pen.mFontFace
                 , pen.mFontScale
@@ -291,7 +294,7 @@ void DetectionResult::DrawResult(cv::Mat& img, cv::Point offSetPoint, CVPen pen)
                 , pen.mThickness
             );
             cv::putText(img
-                , "Avg dis(px): " + std::to_string(mAvgDistance)
+                , "Avg dis: " + xvt::ToString(mAvgDistance_mm, 3)
 				, cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 140) + mRoi.tl()
                 , pen.mFontFace
                 , pen.mFontScale
@@ -302,7 +305,7 @@ void DetectionResult::DrawResult(cv::Mat& img, cv::Point offSetPoint, CVPen pen)
             if (mMinMaxRangeVec.size() == 2)
             {
                 cv::putText(img
-					, "Range(px): " + std::to_string(mMinMaxRangeVec[0]) + " - " + std::to_string(mMinMaxRangeVec[1])
+					, "Range(px): " + xvt::ToString(mMinMaxRangeVec[0], 3) + " - " + xvt::ToString(mMinMaxRangeVec[1], 3)
                     , cv::Point(mArrowPoints[1].x + 10, mArrowPoints[1].y - 80) + mRoi.tl()
                     , pen.mFontFace
                     , pen.mFontScale
